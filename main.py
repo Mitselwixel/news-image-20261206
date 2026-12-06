@@ -10,6 +10,8 @@ import os
 import shutil
 import sys
 
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+
 
 def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +22,20 @@ def main() -> int:
     if not os.path.isfile(src):
         print(f"entry.png not found next to main.py: {src}", file=sys.stderr)
         return 1
+    with open(src, "rb") as fh:
+        header = fh.read(len(PNG_MAGIC))
+    if header != PNG_MAGIC:
+        print(f"entry.png is not a valid PNG (bad magic bytes): {src}",
+              file=sys.stderr)
+        return 1
     shutil.copyfile(src, dst)
-    print(f"copied {src} -> {dst} ({os.path.getsize(dst)} bytes)")
+    src_size = os.path.getsize(src)
+    if not os.path.isfile(dst) or os.path.getsize(dst) != src_size:
+        print(f"copy verification failed: {dst} does not match {src} "
+              f"({src_size} bytes)", file=sys.stderr)
+        return 1
+    print(f"copied {src} -> {dst} ({src_size} bytes)")
+    print(f"verified {dst}: exists, {src_size} bytes, matches source")
     return 0
 
 
