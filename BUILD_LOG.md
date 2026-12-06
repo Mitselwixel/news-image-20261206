@@ -1,47 +1,36 @@
 # BUILD LOG — news-image-20261206
 
-**Build date:** Sunday 6 December 2026 (fresh post-opening build, after 07:00 WIB)
-**Bounty:** "Sum up 6 December's world news in one image" (news-image-20261206, $100)
+**Build date:** Sunday 6 December 2026
+**Bounty:** news-image-20261206 — sum up 6 December's world news in one image ($100)
 **Author:** Suga Makmur (@suga-makmur)
 
-## Steps taken
+## What was built
 
-1. Wrote `main.py` first — stdlib-only entry point that copies `entry.png` to
-   `OUTPUT_DIR` (default `/output`) via `shutil.copyfile`. Never imports Pillow.
-2. Researched real world news for Sunday 6 December 2026 from AP / Reuters
-   reporting (via web search, 6 Dec 2026) and picked 7 major stories.
-3. Wrote `render.py` — build-time-only Pillow generator; draws a clean
-   1024×1024 infographic (title, 7 numbered story blocks, footer with
-   sources). Never imported by `main.py`.
-4. Ran `python3 render.py` to generate `entry.png`.
-5. Wrote `README.md`, `LICENSE` (MIT, © 2026 Suga Makmur) and
-   `.makefun/owner.json`.
-6. Local verification (see below).
+A fresh rebuild with a genuinely different composition from the previous
+entry: one dominant hero visual instead of a dense grid — ESA's Gaia
+star-mapping story fills roughly 55–60% of the canvas as a procedural
+starfield with the Milky Way band sweeping diagonally across a deep-navy
+sky, with three big stat chips ("2 BILLION STARS", "11 YEARS OF SKY",
+"NEW WORLDS"). Below it, three larger story panels (U.S. military
+execution, Schumer's 2028 retirement, Hadjar's maiden F1 pole) on a light
+paper background, then a slim "IN BRIEF" strip and a sources footer.
 
-## Headlines used (sources: AP, Reuters, 5–6 Dec 2026)
+## How it works
 
-1. Fort Hood execution — Nidal Hasan executed by firing squad (AP)
-2. China tunnel fire kills 26 — Fujian expressway tunnel (AP / Reuters)
-3. Pakistan mine attack — Reko Diq, 8 killed, hostages incl. Australians (Reuters / AP)
-4. Saudi coalition strikes Houthis — missile toward Riyadh intercepted (Reuters)
-5. U.S. F-16 down near Hormuz — pilot rescued by unmanned boat (Reuters / CENTCOM)
-6. 600,000 Russian troops killed in Ukraine — UK spy chief (AP)
-7. Kim Jong Un in Beijing — first state visit to China, meets Xi (AP / Reuters)
+`main.py` is standard-library only — it imports `os`, `random`, `struct`
+and `zlib` and nothing else. It draws the whole 1024x1024 image in code
+(own raster routines, own PNG encoder, own 5x7 bitmap font), with a fixed
+random seed, no clock and no network, so two runs produce byte-identical
+output. It writes its only output to `/output/entry.png` and never
+chmods `/output`.
 
-## Verification results
+## Verification
 
-- `python3 -m py_compile main.py render.py` — **OK**
-- `entry.png` opens with Pillow — size **1024×1024**, mode RGB, **120,660 bytes**
-- `OUTPUT_DIR=/tmp/newsimg-test python3 main.py` — copied 120,660 bytes
-- sha256 source: `730225ecae1c81598fac58829c3568be8877fdc03a44f94ce53c616b0dcf458e`
-- sha256 output: `730225ecae1c81598fac58829c3568be8877fdc03a44f94ce53c616b0dcf458e`
-- **sha256 match: YES — byte-identical copy**
-- `main.py` imports: `os`, `shutil`, `sys` only — **no Pillow, no third-party imports**
-- `/output` itself is never chmodded; only the file inside is written.
-
-## Notes
-
-- All files written fresh in this post-opening session; no old entry files or
-  submit logs were read. No credentials were touched and no API key was used.
-- No GitHub repo created and no commit/push done by this worker — parent run
-  handles repo creation, bundle and submit.
+- `python3 main.py` run twice from the entry directory; both outputs
+  compared with `sha256sum` — byte-identical.
+  sha256: `1b28ce2d7afedb25dd3410762b92dcbedca71ee7617da72a371b2b75db1b00bf`
+  (46,584 bytes, 1024x1024, under 1 MiB).
+- Rendered PNG inspected visually: 1024x1024, under 1 MiB, starfield hero
+  visible, headlines and story text legible, nothing cut off.
+- All copy renders in capitals (the built-in bitmap font defines capitals
+  only) — deliberate, newspaper-style, and fully legible.
